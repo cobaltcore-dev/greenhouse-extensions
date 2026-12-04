@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company
+# SPDX-License-Identifier: Apache-2.0
+
+# Two mutually exclusive modes:
+#
+# ca: in-cluster CA Issuer from a manually managed key pair
+#     (libvirt.ca.cert / libvirt.ca.key). Legacy mode.
+#
+# vault: cert-manager Vault Issuer that signs libvirt TLS node certificates
+#     directly at the global Vault PKI engine, scoped per AZ. The CA private
+#     key never leaves Vault (ADR sci/compute/nova/kvm/0004).
+ca:
+  enabled: true
+
+vault:
+  enabled: false
+  # Name of the Issuer created by this chart. openstack-hypervisor-operator's
+  # controllerManager.manager.env.certificateIssuerName must match.
+  issuerName: ca-issuer-issuer
+  # Global Vault address, e.g. https://vault.global.cloud.sap
+  server: null
+  # PKI mount and per-AZ signing role, e.g. mountPath: libvirt-pki, role: role-eu-de-1a
+  mountPath: libvirt-pki
+  role: null
+  # Optional TLS server name and PEM CA bundle to verify Vault.
+  serverName: null
+  caBundle: null
+  approle:
+    # Mount path of the AppRole auth backend in Vault.
+    mount: approle
+    # Per-AZ AppRole credentials for the signing role. The role_id is not
+    # secret and is set literally on the Issuer (the secrets-injector webhook
+    # resolves vault refs only inside Secrets); the secret_id is delivered as
+    # a vault+kvv2 reference and resolved into the auth Secret.
+    roleId: null
+    secretId: null
+
+# Legacy in-cluster CA key pair, only used when ca.enabled is true.
+libvirt:
+  ca:
+    cert: null
+    key: null
