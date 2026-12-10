@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company
+# SPDX-License-Identifier: Apache-2.0
+
+# Two mutually exclusive modes:
+#
+# ca: in-cluster CA Issuer from a manually managed key pair
+#     (libvirt.ca.cert / libvirt.ca.key). Legacy mode.
+#
+# vault: cert-manager Vault Issuer for libvirt TLS certificates.
+#     The signing CA private key remains in Vault.
+ca:
+  enabled: true
+
+vault:
+  enabled: false
+  # Defaults to <release name>-issuer. Certificate issuerRefs must match.
+  issuerName: ""
+  # Vault address, e.g. https://vault.example.com
+  server: null
+  # PKI mount and signing role, e.g. mountPath: pki, role: example-role
+  mountPath: pki
+  role: null
+  # Optional TLS server name and PEM CA bundle to verify Vault.
+  serverName: null
+  caBundle: null
+  approle:
+    # Mount path of the AppRole auth backend in Vault.
+    mount: approle
+    # RoleID references require an admission webhook for Issuer specs.
+    roleId: null
+    # SecretID references require an admission webhook for Secrets.
+    secretId: null
+
+# Legacy in-cluster CA key pair, only used when ca.enabled is true.
+libvirt:
+  ca:
+    cert: null
+    key: null
