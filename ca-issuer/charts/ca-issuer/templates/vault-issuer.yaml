@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company
+# SPDX-License-Identifier: Apache-2.0
+{{- if and .Values.ca.enabled .Values.vault.enabled }}
+{{- fail "ca.enabled and vault.enabled are mutually exclusive" }}
+{{- end }}
+{{- if .Values.vault.enabled }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-vault-auth
+  labels:
+    system: openstack
+    type: configuration
+    component: nova
+type: Opaque
+data:
+  secretId: {{ .Values.vault.approle.secretId | required "value vault.approle.secretId is required" | b64enc }}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Values.vault.issuerName | default (printf "%s-issuer" .Release.Name) | quote }}
+  labels:
+    system: openstack
+    type: configuration
+    component: nova
+spec:
+  vault:
+    server: {{ .Values.vault.server | required "value vault.server is required" | quote }}
+    path: {{ printf "%s/sign/%s" (.Values.vault.mountPath | required "value vault.mountPath is required") (.Values.vault.role | required "value vault.role is required") | quote }}
+    {{- if .Values.vault.serverName }}
+    serverName: {{ .Values.vault.serverName | quote }}
+    {{- end }}
+    {{- if .Values.vault.caBundle }}
+    caBundle: {{ .Values.vault.caBundle | b64enc }}
+    {{- end }}
+    auth:
+      appRole:
+        path: {{ .Values.vault.approle.mount | default "approle" | quote }}
+        # RoleID references require an admission webhook for Issuer specs.
+        roleId: {{ .Values.vault.approle.roleId | required "value vault.approle.roleId is required" | quote }}
+        secretRef:
+          name: {{ .Release.Name }}-vault-auth
+          key: secretId
+{{- end }}

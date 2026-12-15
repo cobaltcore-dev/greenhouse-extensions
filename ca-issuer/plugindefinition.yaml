@@ -5,10 +5,68 @@ kind: PluginDefinition
 metadata:
   name: ca-issuer
 spec:
-  version: 0.1.8
+  version: 0.2.0
   displayName: KVM Node CA Issuer
   description: "KVM Node CA Issuer for KVM Nodes."
   helmChart:
     name: ca-issuer
     repository: oci://ghcr.io/cobaltcore-dev/charts
-    version: 0.1.1
+    version: 0.2.0
+  options:
+    - name: ca.enabled
+      description: "Install an in-cluster CA Issuer from a manually managed key pair (legacy)."
+      type: bool
+      required: true
+      default: true
+    - name: vault.enabled
+      description: "Install a cert-manager Issuer using the configured Vault PKI backend."
+      type: bool
+      required: true
+      default: false
+    - name: vault.issuerName
+      description: "Vault Issuer name; defaults to <release name>-issuer. Certificate issuerRefs must match."
+      type: string
+      required: false
+      default: ""
+    - name: vault.server
+      description: "Vault address, e.g. https://vault.example.com"
+      type: string
+      required: false
+    - name: vault.mountPath
+      description: "PKI mount path in Vault."
+      type: string
+      required: false
+      default: pki
+    - name: vault.role
+      description: "Signing role in the PKI mount, e.g. example-role."
+      type: string
+      required: false
+    - name: vault.approle.mount
+      description: "Mount path of the AppRole auth backend in Vault."
+      type: string
+      required: false
+      default: approle
+    - name: vault.approle.roleId
+      description: "AppRole RoleID. Credential references require an admission webhook for Issuer specs."
+      type: string
+      required: false
+    - name: vault.approle.secretId
+      description: "AppRole SecretID. Credential references require an admission webhook for the auth Secret."
+      type: string
+      required: false
+    - name: vault.serverName
+      description: "Optional TLS server name to verify Vault."
+      type: string
+      required: false
+    - name: vault.caBundle
+      description: "Optional PEM CA bundle to verify Vault."
+      type: string
+      required: false
+    - name: libvirt.ca.cert
+      description: "CA certificate for the legacy in-cluster CA mode."
+      type: string
+      required: false
+    - name: libvirt.ca.key
+      description: "CA private key for the legacy in-cluster CA mode."
+      type: string
+      required: false
